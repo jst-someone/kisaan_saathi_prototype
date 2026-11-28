@@ -1,72 +1,91 @@
-# Kisaan Saathi — Voice-First Farming Assistant Prototype (`kisaan_saathi_prototype`)
+# Kisaan Saathi — Voice-First Farming Assistant Prototype
 
-> **Build for Bharat (Round 2) — Flutter & Dart Voice-First AI Farming Assistant for Rural Bihar**
+A voice-first AI agricultural assistant designed for small and marginal farmers in rural Bihar, featuring multilingual voice interactions in regional dialects, real-time transcription, contextual follow-up questioning, crop disease leaf screening, and automated agricultural advisory.
 
-A lightweight, voice-first AI farming assistant designed for small and marginal farmers in rural India (initially targeting Bihar), supporting **Hindi, Bhojpuri, Magahi, Maithili, and English**, mixed Hindi-English speech, proactive follow-up questions, continuous conversation memory, and in-chat leaf photo diagnosis.
+## Project Overview
 
----
+Kisaan Saathi addresses the accessibility barriers of conventional agritech applications by eliminating text-heavy forms, complex navigation hierarchies, and OTP logins. Built specifically for rural farmers in Bihar, the platform provides an intuitive, voice-driven interface supporting Hindi, regional dialects (Bhojpuri, Magahi, Maithili), and English. Farmers can speak naturally—including bilingual and code-mixed phrasing—to query market prices, weather advisories, crop disease solutions, and government welfare schemes.
 
-## Project Details & Key Capabilities
+## Key Features
 
-### 1. Problem & Target Users
-* Rural farmers in Bihar frequently have limited typing comfort and speak regional dialects (**Hindi, Bhojpuri, Magahi, Maithili**) or mixed Hindi-English phrases (e.g., *"Mere crop mein disease lag gaya hai"*).
-* Traditional agritech apps lock advice behind OTP logins, English/text forms, and fragmented multi-tab menus.
+- **Voice-First User Experience**:
+  - Centralized, zero-friction microphone interface with visual listening feedback (`सुन रहा हूँ... / Listening...`).
+  - Multilingual dialect support: **हिंदी (Hindi)**, **भोजपुरी (Bhojpuri)**, **मगही (Magahi)**, **मैथिली (Maithili)**, and **English**.
+  - Code-mixed speech comprehension (e.g., *"Mere crop mein disease lag gaya hai"*).
+  - Live transcript projection (`आपने पूछा: "..."`) for clear user confirmation.
+- **Contextual Intelligence & Follow-Up Reasoning**:
+  - Automatic classification across core farming intents: `CROP_DISEASE`, `WEATHER`, `IRRIGATION`, `MANDI_PRICES`, and `GOVT_SCHEMES`.
+  - Proactive clarification: Prompts users with follow-up questions when necessary variables (crop stage, location, symptoms) are missing.
+  - Multi-turn conversation memory retaining context across interactions.
+- **Multimodal Crop Doctor**:
+  - In-chat leaf photo upload and camera integration for instant visual disease screening.
+  - Generates symptom analysis and actionable organic/chemical treatment advice.
+- **Spoken Audio Output & Playback Controls**:
+  - Full Text-to-Speech (TTS) narration with toggleable playback and adjustable speed rates (`0.8x / 1.0x`).
+- **Feature Showcase Drawer**:
+  - Quick voice-accessible cards for AI Farm Brain, Weather & Spray Alerts, Mandi Prices, Government Schemes (PM-KISAN & Bihar BRFSY), and Crop Passport Traceability.
+- **Fail-Safe & Noise Handling**:
+  - Conservative intent confidence thresholds that prompt users for clarification rather than hallucinating answers on noisy agricultural audio.
+  - Graceful fallback mode supporting full offline interactive demonstrations when external AI services are unconfigured.
 
-### 2. Core Voice-First Workflow (End-to-End)
-1. **Zero-Friction Welcome & Language Selection:** Launches directly to a large central microphone button, plays a spoken welcome greeting, and lets users switch instantly among **हिंदी (Hindi)**, **भोजपुरी (Bhojpuri)**, **मगही (Magahi)**, **मैथिली (Maithili)**, and **English**.
-2. **Voice Input & Transcript Visibility:** Tapping **बोलने के लिए दबाएं / Tap to Speak** activates a pulsing listening ring (`सुन रहा हूँ... / Listening...`), streams live speech text, and displays **`आपने पूछा: "..."` / `You asked: "..."`** right above the assistant's response.
-3. **Intent Understanding & Follow-Up Questions:** Classifies farming intents (`CROP_DISEASE`, `WEATHER`, `IRRIGATION`, `MANDI_PRICES`, `GOVT_SCHEMES`), shows **`सोच रहा हूँ... / Thinking...`** while processing, and asks short follow-up questions when key context is missing (e.g., *"Aapke tamatar ke paudhe kitne din purane hain?"*).
-4. **Spoken + Written Output & Photo Diagnosis:** Reads replies aloud via TTS with **Listen/Stop** and **`0.8x / 1.0x`** speed controls, maintains multi-turn context, and includes an inline **"पत्तों की फोटो भेजें / Send Leaf Photo"** button for crop disease screening.
-5. **Main App Demo Features Drawer:** Provides quick voice-accessible cards for **AI Farm Brain**, **Weather & Spray Alerts**, **Mandi Prices**, **Crop Doctor**, **Government Schemes (PM-KISAN & Bihar BRFSY)**, and **Crop Passport Traceability**.
-6. **Safety, Noise & Honest Fallback Handling:**
-   * Never guesses on unclear audio (prompts *"Maaf kijiye, aapki baat samajh nahi aayi..."* / *"Sorry, I could not understand you clearly..."*), confirms borderline transcripts, warns on weak connectivity, and separates **Live AI** from **Demo Mode**.
-   * Boots cleanly without `.env` or `GEMINI_API_KEY`, explicitly showing **`Gemini: key not set`** and **`key not set`** in Live mode without crashing.
+## System Architecture
 
----
-
-## Architecture (`Flutter + Dart`)
-* **Frontend (`lib/`):** Flutter Web & Android UI matching Kisaan Saathi's green/cream theme (`#0D2818`, `#1B8A44`, `#F8FAF8`), using `speech_to_text`, `flutter_tts`, `image_picker`, and `http`.
-* **Backend (`bin/server.dart`):** Compiled native Dart HTTP server serving `build/web` static assets and REST endpoints on `0.0.0.0:$PORT`:
-  * `GET / HEAD /api/health` — Returns service health and whether `GEMINI_API_KEY` is configured or `"key not set"`.
-  * `GET /api/demo-features` — Returns localized Bihar demo service summaries (with live Open-Meteo weather when available).
-  * `POST /api/voice-turn` — Handles multi-turn voice/text queries via Google Gemini (`gemini-3.1-flash-lite` with 404 model fallback), Open-Meteo weather grounding, or Demo Mode.
-  * `POST /api/crop-photo` — Handles crop leaf image screening via Gemini Vision or Demo Mode.
-* **Database:** Stateless / in-memory session history (zero external database setup required for Docker startup).
-
----
-
-## Quick Start with Docker Compose (Local)
-
-From the **repository root**:
-
-```bash
-docker compose up --build
+```
+                 ┌──────────────────────────────────────────────┐
+                 │       Kisaan Saathi Client (Flutter)         │
+                 │   - Voice Capture (Web Speech / STT)         │
+                 │   - Multilingual TTS Audio Engine            │
+                 │   - Leaf Photo Diagnostics UI                │
+                 └──────────────────────┬───────────────────────┘
+                                        │  HTTP / REST
+                                        ▼
+                 ┌──────────────────────────────────────────────┐
+                 │       Dart Backend Server (bin/server.dart)  │
+                 │   - Static Asset Delivery                    │
+                 │   - Intent Classification & Prompt Engine    │
+                 │   - Session Memory & State Management        │
+                 └──────────────┬───────────────────────────────┘
+                                │
+               ┌────────────────┴────────────────┐
+               ▼                                 ▼
+┌─────────────────────────────┐   ┌─────────────────────────────┐
+│      Google Gemini API      │   │    Open-Meteo Weather API   │
+│  (NLP, Vision & Advisory)   │   │  (Hyperlocal Bihar Forecast)│
+└─────────────────────────────┘   └─────────────────────────────┘
 ```
 
-Open **http://localhost:8080** in Chrome or Edge (recommended for Web Speech API microphone capture).
+## API Specifications
 
-### Environment Variables (`.env`)
-* Copy `../.env.example` to `../.env` and set `GEMINI_API_KEY=your_key` to enable **Live AI**.
-* If omitted, the container still starts cleanly, displays **`Gemini: key not set`**, and supports full testing in **Demo Mode**.
+- `GET /api/health`: Service health status check, verifying uptime and AI configuration states.
+- `GET /api/demo-features`: Retrieves localized Bihar demo service modules, weather alerts, and agricultural indices.
+- `POST /api/voice-turn`: Primary dialogue endpoint processing multi-turn voice/text inputs with conversation history and intent evaluation.
+- `POST /api/crop-photo`: Multimodal image diagnostic endpoint analyzing uploaded crop leaf photographs.
 
----
+## Technology Stack
 
-## Deploy on Render (Docker Web Service)
+- **Client Platform**: Flutter (Web & Android)
+- **Backend Service**: Native Dart HTTP Server
+- **AI & Vision Engine**: Google Gemini API (`gemini-3.1-flash-lite` & Gemini Vision)
+- **Speech Processing**: Web Speech API, `speech_to_text`, `flutter_tts`
+- **Weather Grounding**: Open-Meteo Free Weather API
+- **Design System**: Kisaan Saathi Agriculture Palette (`#0D2818`, `#1B8A44`, `#F8FAF8`)
+- **Containerization & Deployment**: Docker, Render Cloud Platform
 
-1. Push your repository to **GitHub** (`.gitignore` excludes `.env`, `build/`, and `*.exe`).
-2. In **Render Dashboard** $\rightarrow$ **New +** $\rightarrow$ **Blueprint** (or **Web Service** $\rightarrow$ Docker):
-   * Whole-repo push uses root [`../render.yaml`](../render.yaml).
-   * Subfolder-only push uses [`render.yaml`](render.yaml).
-   * Health Check Path: `/api/health`.
-3. Optionally set `GEMINI_API_KEY` in Render Environment Variables. Render serves over HTTPS so browser microphone access works out of the box.
+## Directory Structure
 
----
-
-## Testing & Verification
-
-```powershell
-cd kisaan_saathi_prototype
-dart analyze bin/server.dart
-flutter analyze
-flutter test
+```
+├── android/                   # Native Android wrapper and manifest configurations
+├── bin/
+│   └── server.dart           # Production Dart HTTP server and REST API routes
+├── lib/                       # Core Flutter application source code
+│   ├── config/               # App themes, constants, and localization strings
+│   ├── models/               # Dialogue turns, intent models, and diagnostic payloads
+│   ├── services/             # Speech recognition, TTS, and HTTP communication layers
+│   └── ui/                   # Voice-first interactive screens, drawers, and photo modals
+├── test/                      # Unit and widget test specifications
+├── web/                       # Flutter Web index, manifests, and audio helpers
+├── Dockerfile                 # Multi-stage production container build definition
+├── pubspec.yaml               # Flutter & Dart dependencies and asset declarations
+├── render.yaml                # Render cloud deployment specifications
+└── README.md                  # Project documentation
 ```
