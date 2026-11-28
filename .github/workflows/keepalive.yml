@@ -3,7 +3,7 @@ name: Render Keepalive
 on:
   schedule:
     # Runs every 10 minutes to prevent Render free-tier spin-down (inactivity timeout is 15 minutes)
-    - cron: '*/10 * * * *'
+    - cron: '*/2 * * * *'
   workflow_dispatch:
 
 jobs:
